@@ -40,7 +40,8 @@ Creates a CATFLOW geometry file from .tif files using the method of representati
 
 **Parameters:**
 - `hillslope_id` (integer): Integer ID of the hillslope from hillslopes.tif for calculating the geometry. If entire basin is to be used for the representative hillslope, give -1.
- - `no_flow_area` (float): Percentage of the upper hillslope considered 'no flow' (area with almost no slope). (default: 0.30)
+ - `no_flow_area` (float): Percentage of the upper hillslope considered 'no flow' (area with almost no slope). This identifies upper areas with consistently
+           very low estimated width (below a chosen width quantile) that contribute minimally to runoff.  (default: 0.30)
  - `min_cells` (integer): Minimum number of unique rounded distance values to be considered for the hillslope geometry. (default: 10)
 - `hill_type` (enum): Hillslope type. Options: `constant`, `cake`, `variable`. (default: constant)
 - `depth` (float): Thickness of soil profile (m). (default: 2.1)
