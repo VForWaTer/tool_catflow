@@ -229,7 +229,7 @@ make_geometry_representative_hillslope <- function(params,data_paths) {
         }
         # 1) Relative position of segments (0..1)
         x_rel_seg <- hrh$short_dist / max(hrh$short_dist, na.rm = TRUE)
-
+    
         # 2) Ensure surface nodes (xsi) are sorted and remember original order (not strictly needed for files)
         ord <- order(out.geom$xsi)
         xsi_sorted <- out.geom$xsi[ord]
@@ -237,10 +237,12 @@ make_geometry_representative_hillslope <- function(params,data_paths) {
         # 3) Nearest segment per node (fast, no loops)
         iL <- pmax(1L, pmin(findInterval(xsi_sorted, x_rel_seg), length(x_rel_seg) - 1L))
         iR <- iL + 1L
+    
         choose_right <- abs(xsi_sorted - x_rel_seg[iR]) < abs(xsi_sorted - x_rel_seg[iL])
         nearest_idx <- ifelse(choose_right, iR, iL)
 
-        soil_vec_sorted <- hrh$soil[nearest_idx]
+        soil_flipped <- rev(hrh$soil) # flip soil to ensure zero point at upper left corner (same logic as xsi)
+        soil_vec_sorted <- soil_flipped[nearest_idx]
 
         # Handle possible NA soils by simple forward/back fill
         if (anyNA(soil_vec_sorted)) {
