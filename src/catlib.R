@@ -287,7 +287,7 @@ make_geometry_representative_hillslope <- function(params,data_paths) {
 
         # Append one line per band: "0.0 1.0 <xsi_min> <xsi_max> <soil_id>"
         # Match your formatting (one decimal); adjust to "%.3f" if you want finer granularity.
-        lines <- sprintf("0.0 1.0 %.1f %.1f %s",
+        lines <- sprintf("0.0 1.0 %.2f %.2f %s",
                         xsi_min_vec, xsi_max_vec, as.character(soil_id_vec))
 
         file_content <- paste(file_content, paste(lines, collapse = "\n"), sep = "\n")
