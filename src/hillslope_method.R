@@ -98,7 +98,7 @@ if(exists('soil') & !is.null(soil))
   soil_hill <- data.frame(soil=raster::extract(soil, hill[, c(1,2)]), 'x'=hill[,1], 'y'=hill[,2])
   rep_hill$soil <- as.numeric(sapply(names(ob_mean_catena),
                                       function(i){
-                                        soil_at_dist_indices <- which(dist_hill$dist2river == as.numeric(i)) # Use the original dist2river here
+                                        soil_at_dist_indices <- which(round(dist_hill$dist2river,1) == round(as.numeric(i), 1)) # Use the original dist2river here
 
                                         if(length(soil_at_dist_indices) > 0) {
                                           soil_values <- soil_hill$soil[soil_at_dist_indices]
