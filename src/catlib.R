@@ -277,8 +277,8 @@ make_geometry_representative_hillslope <- function(params,data_paths) {
         run_ends   <- cumsum(run_lengths)
 
         # Each run spans [bounds[start], bounds[end+1]]
-        xsi_min_vec <- bounds[run_starts]
-        xsi_max_vec <- bounds[run_ends + 1]
+        xsi_min_vec <- round(bounds[run_starts],2)
+        xsi_max_vec <- round(bounds[run_ends + 1],2)
         soil_id_vec <- run_values
 
         # 6) Compose file content
