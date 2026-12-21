@@ -17,7 +17,6 @@ library('dplyr')
 library('tidyr')
 library('ggplot2')
 
-#--------------------------------------------------------------------------------------
 # Own packages
 source("plot.R")
 
@@ -103,26 +102,19 @@ if(exists('soil') & !is.null(soil))
 
                                         if(length(soil_at_dist_indices) > 0) {
                                           soil_values <- soil_hill$soil[soil_at_dist_indices]
-                                          accum_values <- flow_hill$accum[soil_at_dist_indices]
 
-                                          valid_indices <- which(!is.na(soil_values) & !is.na(accum_values) & is.numeric(accum_values) & accum_values >= 0)
+                                          valid_indices <- which(!is.na(soil_values))
 
                                           if(length(valid_indices) > 0) {
-                                            weighted_flow_accum_sum <- sum(accum_values[valid_indices], na.rm = TRUE)
-                                            if(weighted_flow_accum_sum > 0) {
-                                              weighted_flow_accum <- as.integer((accum_values[valid_indices] / weighted_flow_accum_sum) * weighted_flow_accum_sum)
-                                              dom_soil_table <- table(rep(soil_values[valid_indices], weighted_flow_accum))
-                                              if(length(dom_soil_table) > 0) {
-                                                dominant_soil <- as.numeric(names(which.max(dom_soil_table)))
-                                                return(dominant_soil)
-                                              } else {
-                                                return(NA) # No valid soil after weighting
-                                              }
+                                            dom_soil_table <- table(soil_values[valid_indices])
+                                            if(length(dom_soil_table) > 0) {
+                                              dominant_soil <- as.numeric(names(which.max(dom_soil_table)))
+                                              return(dominant_soil)
                                             } else {
-                                              return(NA) # Sum of weighted accum is zero
+                                              return(NA) # No valid soil
                                             }
                                           } else {
-                                            return(NA) # No valid soil or accumulation at this distance
+                                            return(NA) # No valid soil at this distance
                                           }
                                         } else {
                                           return(NA) # No cells at this distance
