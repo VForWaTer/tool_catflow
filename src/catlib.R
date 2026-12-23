@@ -227,9 +227,13 @@ make_geometry_representative_hillslope <- function(params,data_paths) {
         if (!any(!is.na(hrh$soil))) {
         stop("No non-NA soils found in hill$short_rep_hill$soil.")
         }
-        # 1) Relative position of segments (0..1)
-        x_rel_seg <- hrh$short_dist / max(hrh$short_dist, na.rm = TRUE)
-
+        # 1) Relative position of segments (0..1), let the distance segments start with zero
+        short_distances = hrh$short_dist
+        if (length(short_distances) == 0 || !isTRUE(short_distances[1] == 0)) {
+        short_distances <- c(0, short_distances)
+        }
+        x_rel_seg <- short_distances / max(short_distances, na.rm = TRUE)
+    
         # 2) Ensure surface nodes (xsi) are sorted and remember original order (not strictly needed for files)
         ord <- order(out.geom$xsi)
         xsi_sorted <- out.geom$xsi[ord]
@@ -237,10 +241,12 @@ make_geometry_representative_hillslope <- function(params,data_paths) {
         # 3) Nearest segment per node (fast, no loops)
         iL <- pmax(1L, pmin(findInterval(xsi_sorted, x_rel_seg), length(x_rel_seg) - 1L))
         iR <- iL + 1L
+        
         choose_right <- abs(xsi_sorted - x_rel_seg[iR]) < abs(xsi_sorted - x_rel_seg[iL])
         nearest_idx <- ifelse(choose_right, iR, iL)
 
-        soil_vec_sorted <- hrh$soil[nearest_idx]
+        soil_flipped <- rev(hrh$soil) # flip soil to ensure zero point at upper left corner (same logic as xsi)
+        soil_vec_sorted <- soil_flipped[nearest_idx]
 
         # Handle possible NA soils by simple forward/back fill
         if (anyNA(soil_vec_sorted)) {
@@ -275,8 +281,8 @@ make_geometry_representative_hillslope <- function(params,data_paths) {
         run_ends   <- cumsum(run_lengths)
 
         # Each run spans [bounds[start], bounds[end+1]]
-        xsi_min_vec <- bounds[run_starts]
-        xsi_max_vec <- bounds[run_ends + 1]
+        xsi_min_vec <- round(bounds[run_starts],3)
+        xsi_max_vec <- round(bounds[run_ends + 1],3)
         soil_id_vec <- run_values
 
         # 6) Compose file content
@@ -287,7 +293,7 @@ make_geometry_representative_hillslope <- function(params,data_paths) {
 
         # Append one line per band: "0.0 1.0 <xsi_min> <xsi_max> <soil_id>"
         # Match your formatting (one decimal); adjust to "%.3f" if you want finer granularity.
-        lines <- sprintf("0.0 1.0 %.1f %.1f %s",
+        lines <- sprintf("0.0 1.0 %.2f %.2f %s",
                         xsi_min_vec, xsi_max_vec, as.character(soil_id_vec))
 
         file_content <- paste(file_content, paste(lines, collapse = "\n"), sep = "\n")
